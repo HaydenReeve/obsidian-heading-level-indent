@@ -135,11 +135,6 @@ function getDecorationSet(state: EditorState): DecorationSetWithIntervals {
 
 	const builder = new RangeSetBuilder<Decoration>();
 
-	const el = document.querySelector(".workspace-leaf.mod-active .cm-content");
-	if (el === null) return { decorations: Decoration.none, intervals: [] };
-
-	const containerWidth = parseInt(getComputedStyle(el).width);
-
 	const intervals: [number, number][] = [];
 
 	for (const [index, heading] of headings.entries()) {
@@ -156,10 +151,10 @@ function getDecorationSet(state: EditorState): DecorationSetWithIntervals {
 		const dataStyles =
 			`left:${pxForDataLine}px;` +
 			// we indent on the left side, so we need to reduce the width of the line also
-			`width:${containerWidth - pxForDataLine}px;`;
+			`width:calc(100% - ${pxForDataLine}px);`;
 
 		const headingStyles =
-			`left:${pxForHeadingLine}px;` + `width:${containerWidth - pxForHeadingLine}px;`;
+			`left:${pxForHeadingLine}px;` + `width:calc(100% - ${pxForHeadingLine}px);`;
 
 		builder.add(
 			headingLine.from,
@@ -221,9 +216,6 @@ export const indentEmbedsPlugin = ViewPlugin.fromClass(
 				write: (measure: any, view: EditorView) => {
 					const { intervals } = view.state.field(indentStateField);
 					const dom = this.view.dom;
-					const el = document.querySelector(".workspace-leaf.mod-active .cm-content");
-					if (el === null) return;
-					const containerWidth = parseInt(getComputedStyle(el).width);
 
 					// Callouts, tables, math blocks.
 					// In DOM they are translated to <div> tags.
@@ -244,7 +236,7 @@ export const indentEmbedsPlugin = ViewPlugin.fromClass(
 						);
 						prevIntervalIndex = intervalIndex;
 						embed.style.left = `${offset}px`;
-						embed.style.width = `${containerWidth - offset}px`;
+						embed.style.width = `calc(100% - ${offset}px)`;
 					}
 
 					// Local images and embedded files.
@@ -262,7 +254,7 @@ export const indentEmbedsPlugin = ViewPlugin.fromClass(
 						prevIntervalIndex = intervalIndex;
 						embed.style.position = "relative";
 						embed.style.left = `${offset}px`;
-						embed.style.width = `${containerWidth - offset}px`;
+						embed.style.width = `calc(100% - ${offset}px)`;
 					}
 
 					// Images linked from internet ![image](https://google.com/someimage.jpg).
@@ -280,7 +272,7 @@ export const indentEmbedsPlugin = ViewPlugin.fromClass(
 						prevIntervalIndex = intervalIndex;
 						img.style.position = "relative";
 						img.style.left = `${offset}px`;
-						img.style.maxWidth = `${containerWidth - offset}px`;
+						img.style.maxWidth = `calc(100% - ${offset}px)`;
 					}
 				}
 			});
